@@ -5,11 +5,13 @@ describe exactly what "done" means.
 """
 from __future__ import annotations
 
+from datetime import datetime, timezone
+
 from flask import Flask, render_template, request, redirect, url_for
 
 
 def parse_tags(tag_string: str) -> list[str]:
-    return [t.strip() for t in tag_string.split(",") if t.strip()]
+    return []
 
 
 def create_app() -> Flask:
@@ -33,7 +35,12 @@ def create_app() -> Flask:
                 return render_template("new_note.html", title=title, body=body, title_error="Title is required")
             if not body:
                 return render_template("new_note.html", title=title, body=body, body_error="Body is required")
-            app.notes.append({"title": title, "body": body, "tags": []})
+            app.notes.append({
+                "title": title,
+                "body": body,
+                "tags": [],
+                "created_at": datetime.now(timezone.utc),
+            })
             return redirect(url_for("home"))
         return render_template("new_note.html")
 
